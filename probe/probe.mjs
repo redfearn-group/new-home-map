@@ -24,6 +24,9 @@ async function get(source, url, check) {
   return text;
 }
 
+const unesc = (s) => s.replace(/\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)/g, (_, e) =>
+  e[0] === 'u' || e[0] === 'x' ? String.fromCharCode(parseInt(e.slice(1), 16)) : ({ n: '\n', t: '\t', r: '\r' }[e] ?? e));
+
 const cardCheck = (t) => {
   const n = (t.match(/JSON\.parse\('/g) || []).length;
   return { ok: n > 0, note: n + ' card JSON blocks' };
@@ -37,7 +40,7 @@ const re = /JSON\.parse\('((?:[^'\\]|\\.)*)'\)/g;
 let mm;
 while ((mm = re.exec(listHtml))) {
   try {
-    const o = JSON.parse(mm[1].replace(/\\'/g, "'").replace(/\\\\/g, '\\'));
+    const o = JSON.parse(unesc(mm[1]));
     if (o && o.url) { detailUrl = new URL(o.url, 'https://bestutahrealestate.com').href; break; }
   } catch {}
 }
